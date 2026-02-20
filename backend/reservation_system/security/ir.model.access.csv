@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_reservation_booking_user,reservation.booking.user,model_reservation_booking,base.group_user,1,1,1,1
+access_reservation_booking_public,reservation.booking.public,model_reservation_booking,base.group_public,1,0,1,0
+access_restaurant_table_user,restaurant.table.user,model_restaurant_table,base.group_user,1,1,1,1
+access_restaurant_table_public,restaurant.table.public,model_restaurant_table,base.group_public,1,0,0,0

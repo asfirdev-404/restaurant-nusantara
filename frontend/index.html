@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restoran Nusantara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23667eea' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+</style>
+</head>
+<body>
+  <!-- header/navbar -->
+<nav class="bg-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center">
+                <i class="fas fa-utensils text-3xl text-purple-600"></i>
+                <span class="ml-3 text-2xl font-bold text-gray-800">Restoran Nusantara</span>
+            </div>
+            <div class="hidden md:flex space-x-4">
+                <a href="#features" class="text-gray-700 hover:text-purple-600 px-3 py-2 rounded-md text-sm font-medium">Fitur</a>
+                <a href="#about" class="text-gray-700 hover:text-purple-600 px-3 py-2 rounded-md text-sm font-medium">Tentang</a>
+                <a href="track.html" class="text-gray-700 hover:text-purple-600 px-3 py-2 rounded-md text-sm font-medium">Track Status</a>
+            </div>
+        </div>
+    </div>
+</nav>
+<!-- section -->
+<section class="gradient-bg text-white py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6">
+            Nikmati Pengalaman<br>Kuliner Nusantara
+        </h1>
+        <p class="text-xl md:text-2xl mb-8 text-purple-100">
+            Booking meja atau ambil antrian online, tanpa ribet!
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="booking.html" class="bg-white text-purple-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-50 transform hover:scale-105 transition shadow-xl"><i class="fas fa-calendar-alt mr-2"></i>Booking Meja (H-1)</a>
+            <a href="queue.html" class="bg-purple-800 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-900 transform hover:scale-105 transition shadow-xl"><i class="fas fa-list-ol mr-2"></i>Ambil Antrian (Sekarang)</a>
+        </div>
+    </div>
+</section>
+
+<!-- fitur section -->
+<section id="features" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-4xl font-bold text-center text-gray-800 mb-12">Kenapa Pilih Kami?</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- fitur 1 -->
+            <div class="text-center p-6 rounded-xl hover:shadow-xl transition">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-clock text-3xl text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Hemat Waktu</h3>
+                <p class="text-gray-600">Tidak perlu antri lama di restoran. Booking online dan datang sesuai jadwal.</p>
+            </div>
+            <!-- fitur 2 -->
+            <div class="text-center p-6 rounded-xl hover:shadow-xl transition">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-mobile-alt text-3xl text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Mudah & Praktis</h3>
+                <p class="text-gray-600">Pesan meja hanya dengan beberapa klik dari smartphone Anda.</p>
+            </div>
+            <!-- fitur 3 -->
+            <div class="text-center p-6 rounded-xl hover:shadow-xl transition">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-3xl text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Pasti Dapat Meja</h3>
+                <p class="text-gray-600">Meja sudah reserved untuk Anda. Tidak perlu khawatir kehabisan tempat.</p>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- cara kerja -->
+<section class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-4xl font-bold text-center text-gray-800 mb-12">Cara Booking</h2>
+        <div class="grid md:grid-cols-4 gap-8">
+            <!-- step 1 -->
+            <div class="text-center">
+                <div class="bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">1</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Pilih Tanggal & Waktu</h3>
+                <p class="text-sm text-gray-600">Minimal H-1 untuk reservasi</p>
+            </div>
+            <!-- step 2 -->
+            <div class="text-center">
+                <div class="bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">2</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Pilih Meja</h3>
+                <p class="text-sm text-gray-600">Regular atau VIP sesuai kebutuhan</p>
+            </div>
+            <!-- step 3 -->
+            <div class="text-center">
+                <div class="bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">3</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Bayar Deposit</h3>
+                <p class="text-sm text-gray-600">Transfer sesuai instruksi</p>
+            </div>
+            <!-- step 4 -->
+            <div class="text-center">
+                <div class="bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">4</div>
+                <h3 class="font-semibold text-gray-800 mb-2">Datang & Nikmati</h3>
+                <p class="text-sm text-gray-600">Meja sudah ready untuk Anda</p>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- peringatan section -->
+<section class="gradient-bg text-white py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Siap Menikmati Kuliner Nusantara?</h2>
+        <p class="text-xl mb-8 text-purple-100">Booking sekarang dan dapatkan meja terbaik!</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="booking.html" class="bg-white text-purple-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-purple-50 transform hover:scale-105 transition">Booking Sekarang</a>
+            <a href="track.html" class="bg-purple-800 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-purple-900 transform hover:scale-105 transition border-2 border-white">Track Status</a>
+        </div>
+    </div>
+</section>  
+</body>
+<!-- footer -->
+<footer class="bg-gray-800 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-8">
+            <div>
+                <h3 class="text-xl font-bold mb-4">Restoran Nusantara</h3>
+                <p class="text-gray-400">Cita rasa autentik nusantara dengan sentuhan modern.</p>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-4">Kontak</h3>
+                <p class="text-gray-400"><i class="fas fa-map-marker-alt mr-2"></i>Jl. Sudirman No. 123, Jakarta</p>
+                <p class="text-gray-400 mt-2"><i class="fas fa-phone mr-2"></i>62+ 812-3456-7890</p>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-4">Jam Operasional</h3>
+                <p class="text-gray-400">Senin - Minggu</p>
+                <p class="text-gray-400">08:00 - 22:00 WIB</p>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+            <p>&copy; 2026 Restoran Nusantara. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- config -->
+<script src="js/config.js"></script>
+</html>

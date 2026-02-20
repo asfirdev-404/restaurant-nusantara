@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_queue_ticket_user,queue.ticket.user,model_queue_ticket,base.group_user,1,1,1,1
+access_queue_ticket_public,queue.ticket.public,model_queue_ticket,base.group_public,1,0,1,0
+access_queue_branch_user,queue.branch.user,model_queue_branch,base.group_user,1,1,1,1
+access_queue_branch_public,queue.branch.public,model_queue_branch,base.group_public,1,0,0,0

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Main Menu -->
+    <menuitem id="menu_queue_root" 
+              name="Queue Management" 
+              sequence="5"/>
+    
+    <!-- Queue Tickets Menu -->
+    <menuitem id="menu_queue_tickets" 
+              name="Queue Tickets" 
+              parent="menu_queue_root" 
+              action="action_queue_ticket" 
+              sequence="10"/>
+    
+    <!-- Kitchen Display Menu -->
+    <menuitem id="menu_queue_kitchen_display" 
+              name="Kitchen Display" 
+              parent="menu_queue_root" 
+              action="action_queue_kitchen_display" 
+              sequence="20"/>
+    
+    <!-- Branches Menu -->
+    <menuitem id="menu_queue_branches" 
+              name="Branches" 
+              parent="menu_queue_root" 
+              action="action_queue_branch" 
+              sequence="30"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_queue_config" 
+              name="Configuration" 
+              parent="menu_queue_root" 
+              sequence="100"/>
+    
+    <menuitem id="menu_queue_config_branches" 
+              name="Branches" 
+              parent="menu_queue_config" 
+              action="action_queue_branch" 
+              sequence="10"/>
+
+</odoo>

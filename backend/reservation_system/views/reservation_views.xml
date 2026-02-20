@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="seq_reservation_booking" model="ir.sequence">
+        <field name="name">Reservation Sequence</field>
+        <field name="code">reservation.booking</field>
+        <field name="prefix">RSV</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <record id="view_reservation_booking_tree" model="ir.ui.view">
+        <field name="name">reservation.booking.tree</field>
+        <field name="model">reservation.booking</field>
+        <field name="arch" type="xml">
+            <tree string="Reservations" 
+                  decoration-success="state=='confirmed'" 
+                  decoration-info="state=='in_progress'"
+                  decoration-muted="state in ['cancelled','no_show']">
+                <field name="reference"/>
+                <field name="branch_id"/>
+                <field name="customer_id"/>
+                <field name="customer_phone"/>
+                <field name="booking_date"/>
+                <field name="end_time"/>
+                <field name="table_type"/>
+                <field name="party_size"/>
+                <field name="table_id"/>
+                <field name="deposit_amount" widget="monetary"/>
+                <field name="payment_status" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_reservation_booking_form" model="ir.ui.view">
+        <field name="name">reservation.booking.form</field>
+        <field name="model">reservation.booking</field>
+        <field name="arch" type="xml">
+            <form string="Reservation">
+                <header>
+                    <button name="action_mark_paid_deposit" string="Mark Deposit Paid" 
+                            type="object" class="oe_highlight" 
+                            invisible="payment_status != 'unpaid'"/>
+                    <button name="action_confirm" string="Confirm Booking" 
+                            type="object" class="oe_highlight" 
+                            invisible="state != 'draft'"/>
+                    <button name="action_customer_arrived" string="Customer Arrived" 
+                            type="object" class="oe_highlight" 
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_done" string="Mark as Done" 
+                            type="object" 
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_mark_no_show" string="Mark No Show" 
+                            type="object" 
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" string="Cancel Booking" 
+                            type="object" 
+                            invisible="state in ['cancelled','done','no_show']"/>
+                    <field name="state" widget="statusbar" 
+                            statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Customer Information">
+                            <field name="customer_id"/>
+                            <field name="branch_id"/>
+                            <field name="customer_phone"/>
+                            <field name="customer_email"/>
+                        </group>
+                        <group string="Booking Details">
+                            <field name="booking_date"/>
+                            <field name="duration_hours"/>
+                            <field name="end_time" readonly="1"/>
+                            <field name="timeout_minutes"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Table Selection">
+                            <field name="table_type"/>
+                            <field name="party_size"/>
+                            <field name="table_id"/>
+                        </group>
+                        <group string="Pricing">
+                            <field name="deposit_amount" widget="monetary" readonly="1"/>
+                            <field name="minimum_charge" widget="monetary" readonly="1"/>
+                            <field name="payment_status" widget="badge"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Arrival Information" invisible="state in ['draft','confirmed']">
+                        <group>
+                            <field name="actual_arrival_time" readonly="1"/>
+                            <field name="is_late" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Special Request">
+                        <field name="notes" nolabel="1" placeholder="Special requests..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_reservation_booking_search" model="ir.ui.view">
+        <field name="name">reservation.booking.search</field>
+        <field name="model">reservation.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/>
+                <field name="customer_id"/>
+                <field name="table_id"/>
+                
+                <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state','=','confirmed')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Done" name="done" domain="[('state','=','done')]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('state','=','cancelled')]"/>
+                <filter string="No Show" name="no_show" domain="[('state','=','no_show')]"/>
+                
+                <separator/>
+                <filter string="Unpaid" name="unpaid" domain="[('payment_status','=','unpaid')]"/>
+                <filter string="Deposit Paid" name="deposit_paid" domain="[('payment_status','=','partial')]"/>
+                <filter string="Fully Paid" name="fully_paid" domain="[('payment_status','=','paid')]"/>
+                
+                <separator/>
+                <filter string="Regular" name="regular" domain="[('table_type','=','regular')]"/>
+                <filter string="VIP" name="vip" domain="[('table_type','=','vip')]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Customer" name="group_customer" context="{'group_by':'customer_id'}"/>
+                    <filter string="Table Type" name="group_table_type" context="{'group_by':'table_type'}"/>
+                    <filter string="Party Size" name="group_party_size" context="{'group_by':'party_size'}"/>
+                    <filter string="Table" name="group_table" context="{'group_by':'table_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Payment Status" name="group_payment" context="{'group_by':'payment_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_reservation_booking" model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">reservation.booking</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first reservation
+            </p>
+        </field>
+    </record>
+</odoo>

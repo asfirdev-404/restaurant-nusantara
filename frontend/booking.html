@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Meja - Restoran Nusantara</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-utensils text-3xl text-purple-600"></i>
+                        <span class="ml-3 text-2xl font-bold text-gray-800">Restoran Nusantara</span>
+                    </a>
+                </div>
+                <a href="index.html" class="text-gray-700 hover:text-purple-600">
+                    <i class="fas fa-home mr-2"></i>Beranda
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="min-h-screen py-12 px-4 sm:px-3 lg:px-8" x-data="bookingForm()">
+        <div class="max-w-3xl mx-auto">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                    <i class="fas fa-calendar-alt text-purple-600"></i>
+                    Booking Meja
+                </h1>
+                <p class="text-gray-600">Reservasi minimal H-1 (tidak bisa booking hari ini)</p>
+            </div>
+
+            <!-- Alert Error -->
+            <div x-show="error" x-transition class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6" role="alert">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span x-text="error"></span>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <form @submit.prevent="submitBooking">
+                    
+                    <!-- Customer Information -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-user text-purple-600 mr-2"></i>
+                            Informasi Customer
+                        </h2>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Nama Lengkap <span class="text-red-500">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    x-model="form.customer_name"
+                                    required
+                                    minlength="3"
+                                    maxlength="50"
+                                    pattern="[A-Za-z\s]+"
+                                    title="Nama harus minimal 3 karakter, maksimal 50 karakter, dan hanya huruf"
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition"
+                                    placeholder="Contoh: Budi Santoso">
+                                <p class="text-xs text-gray-500 mt-1">Min 3 karakter, max 50 karakter, hanya huruf</p>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Nomor HP <span class="text-red-500">*</span>
+                                </label>
+                                <input 
+                                    type="tel" 
+                                    x-model="form.customer_phone"
+                                    required
+                                    pattern="08[0-9]{8,11}"
+                                    minlength="10"
+                                    maxlength="13"
+                                    title="Nomor HP harus diawali 08 dan 10-13 digit"
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition"
+                                    placeholder="Contoh: 081234567890">
+                                <p class="text-xs text-gray-500 mt-1">Format: 08xxxxxxxxxx (10-13 digit)</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-gray-700 font-medium mb-2">
+                                Email
+                            </label>
+                            <input 
+                                type="email" 
+                                x-model="form.customer_email"
+                                class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition"
+                                placeholder="email@example.com">
+                        </div>
+                    </div>
+
+                    <!-- Booking Details -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-calendar-check text-purple-600 mr-2"></i>
+                            Detail Booking
+                        </h2>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">
+                                Lokasi Restoran <span class="text-red-500">*</span>
+                            </label>
+                            <select 
+                                x-model="form.branch_id"
+                                required
+                                class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition">
+                                <option value="">Pilih Lokasi</option>
+                                <template x-for="branch in branches" :key="branch.id">
+                                    <option :value="branch.id" x-text="branch.name + ' - ' + branch.address"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                        <label class="block text-gray-700 font-medium mb-2">
+                            Tanggal & Waktu <span class="text-red-500">*</span>
+                        </label>
+                            <input 
+                                type="datetime-local" 
+                                x-model="form.booking_date"
+                                @change="loadAvailableTables"
+                                required
+                                :min="minDateTime"
+                                :max="maxDateTime"
+                                :step="3600"
+                                class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition">
+                            <p class="text-sm text-gray-500 mt-1">Minimal besok jam 08:00-<span x-text="getMaxHour()"></span></p>
+                        </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Durasi <span class="text-red-500">*</span>
+                                </label>
+                                <select 
+                                    x-model="form.duration_hours"
+                                    @change="updateMaxHour(); loadAvailableTables()"
+                                    required
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition">
+                                    <option value="1">1 Jam</option>
+                                    <option value="2" selected>2 Jam</option>
+                                    <option value="3">3 Jam</option>
+                                </select>
+                            </div>
+                        </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Pilih Lantai <span class="text-red-500">*</span>
+                                </label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button 
+                                        type="button"
+                                        @click="form.floor = '1'; loadAvailableTables()"
+                                        :class="form.floor === '1' ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-700 border-gray-300 hover:border-purple-400'"
+                                        class="px-4 py-3 rounded-lg border-2 transition font-semibold">
+                                        Lantai 1
+                                        <span class="block text-xs" :class="form.floor === '1' ? 'text-purple-200' : 'text-gray-500'">Regular</span>
+                                    </button>
+                                    <button 
+                                        type="button"
+                                        @click="form.floor = '2'; loadAvailableTables()"
+                                        :class="form.floor === '2' ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-700 border-gray-300 hover:border-purple-400'"
+                                        class="px-4 py-3 rounded-lg border-2 transition font-semibold">
+                                        Lantai 2
+                                        <span class="block text-xs" :class="form.floor === '2' ? 'text-purple-200' : 'text-gray-500'">VIP</span>
+                                    </button>
+                                    <button 
+                                        type="button"
+                                        @click="form.floor = '3'; loadAvailableTables()"
+                                        :class="form.floor === '3' ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-700 border-gray-300 hover:border-purple-400'"
+                                        class="px-4 py-3 rounded-lg border-2 transition font-semibold">
+                                        Lantai 3
+                                        <span class="block text-xs" :class="form.floor === '3' ? 'text-purple-200' : 'text-gray-500'">VIP</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Jumlah Orang <span class="text-red-500">*</span>
+                                </label>
+                                <select 
+                                    x-model="form.party_size"
+                                    @change="loadAvailableTables"
+                                    required
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition">
+                                    <option value="2">2 Orang</option>
+                                    <option value="4">4 Orang</option>
+                                    <option value="8">8 Orang</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Available Tables Info -->
+                    <div x-show="availableTables.length > 0" class="mb-8 bg-green-50 border border-green-200 rounded-lg p-4 mt-8">
+                        <div class="flex items-center text-green-800">
+                            <i class="fas fa-check-circle text-2xl mr-3"></i>
+                            <div>
+                                <p class="font-semibold">
+                                    Tersedia <span x-text="availableTables.length"></span> meja 
+                                    <span x-text="floorType"></span> di Lantai <span x-text="form.floor"></span>
+                                </p>
+                                <p class="text-sm">Deposit: <span x-text="depositAmount"></span> | Min Charge: <span x-text="minimumCharge"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Special Request -->
+                    <div class="mb-8">
+                        <label class="block text-gray-700 font-medium mb-2 mt-7">
+                            <i class="fas fa-comment text-purple-600 mr-2"></i>
+                            Permintaan Khusus
+                        </label>
+                        <textarea 
+                            x-model="form.notes"
+                            rows="3"
+                            class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 transition"
+                            placeholder="Contoh: Minta meja dekat jendela, kursi bayi, dll"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit"
+                        :disabled="loading"
+                        class="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold py-4 px-6 rounded-lg hover:from-purple-700 hover:to-purple-800 transform hover:scale-105 transition shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!loading">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Booking Sekarang
+                        </span>
+                        <span x-show="loading">
+                            <i class="fas fa-spinner fa-spin mr-2"></i>
+                            Memproses...
+                        </span>
+                    </button>
+
+                    <p class="text-center text-sm text-gray-500 mt-4">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Booking tidak bisa dibatalkan setelah deposit dibayar
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Config Script -->
+    <script src="js/config.js"></script>
+
+    <!-- Booking Form Logic -->
+    <script>
+        function bookingForm() {
+            return {
+                form: {
+                    customer_name: '',
+                    customer_phone: '',
+                    customer_email: '',
+                    booking_date: '',
+                    branch_id: '',  // ← TAMBAH
+                    floor: '1',
+                    party_size: '2',
+                    duration_hours: 2,
+                    notes: ''
+                },
+                loading: false,
+                error: '',
+                availableTables: [],
+                branches: [],  // ← TAMBAH
+                floorType: 'Regular',
+                depositAmount: '',
+                minimumCharge: '',
+                minDateTime: '',
+                maxDateTime: '',
+                
+                async init() {
+                    // Load branches
+                    await this.loadBranches();
+                    
+                    // Set min date to tomorrow 08:00
+                    const tomorrow = new Date();
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    tomorrow.setHours(8, 0, 0, 0);
+                    this.minDateTime = tomorrow.toISOString().slice(0, 16);
+                    this.form.booking_date = this.minDateTime;
+                    
+                    // Set max time based on duration
+                    this.updateMaxHour();
+                },
+                
+                async loadBranches() {
+                    try {
+                        const result = await callOdooAPI('/api/branches/list', {});
+                        if (result.success) {
+                            this.branches = result.branches;
+                            if (this.branches.length > 0) {
+                                this.form.branch_id = this.branches[0].id;
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Error loading branches:', err);
+                    }
+                },
+                
+                getMaxHour() {
+                    const maxHours = {
+                        1: '21:00',
+                        2: '20:00',
+                        3: '19:00'
+                    };
+                    return maxHours[this.form.duration_hours] || '20:00';
+                },
+                
+                updateMaxHour() {
+                    const tomorrow = new Date();
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    
+                    // Set max hour based on duration
+                    const maxHours = {
+                        1: 21,
+                        2: 20,
+                        3: 19
+                    };
+                    
+                    tomorrow.setHours(maxHours[this.form.duration_hours] || 20, 0, 0, 0);
+                    this.maxDateTime = tomorrow.toISOString().slice(0, 16);
+                },
+                
+                async loadAvailableTables() {
+                    if (!this.form.booking_date) return;
+                    
+                    this.error = '';
+                    
+                    try {
+                        const result = await callOdooAPI('/api/tables/available', {
+                            floor: this.form.floor,
+                            party_size: this.form.party_size,
+                            booking_date: this.form.booking_date.replace('T', ' ') + ':00'
+                        });
+                        
+                        if (result.success) {
+                            this.availableTables = result.tables;
+                            this.floorType = result.floor_info || 'Unknown';
+                            
+                            if (this.availableTables.length > 0) {
+                                this.depositAmount = formatCurrency(this.availableTables[0].deposit_amount);
+                                this.minimumCharge = formatCurrency(this.availableTables[0].minimum_charge);
+                            } else {
+                                this.error = `Tidak ada meja tersedia di Lantai ${this.form.floor} untuk ${this.form.party_size} orang.`;
+                            }
+                        }
+                    } catch (err) {
+                        this.error = 'Error loading tables';
+                        console.error(err);
+                    }
+                },
+                
+                async submitBooking() {
+                    this.loading = true;
+                    this.error = '';
+                    
+                    // Validation
+                    if (this.form.customer_name.length < 3) {
+                        this.error = 'Nama minimal 3 karakter';
+                        this.loading = false;
+                        return;
+                    }
+                    
+                    if (!/^08[0-9]{8,11}$/.test(this.form.customer_phone)) {
+                        this.error = 'Format HP: 08xxxxxxxxxx (10-13 digit)';
+                        this.loading = false;
+                        return;
+                    }
+                    
+                    if (!this.form.branch_id) {
+                        this.error = 'Pilih lokasi restoran';
+                        this.loading = false;
+                        return;
+                    }
+                    
+                    try {
+                        const result = await callOdooAPI('/api/reservation/create', {
+                            customer_name: this.form.customer_name,
+                            customer_phone: this.form.customer_phone,
+                            customer_email: this.form.customer_email,
+                            booking_date: this.form.booking_date.replace('T', ' ') + ':00',
+                            floor: this.form.floor,
+                            party_size: this.form.party_size,
+                            duration_hours: this.form.duration_hours,
+                            branch_id: this.form.branch_id,  // ← TAMBAH
+                            notes: this.form.notes
+                        });
+                        
+                        if (result.success) {
+                            localStorage.setItem('bookingData', JSON.stringify(result.reservation));
+                            window.location.href = 'booking-success.html';
+                        } else {
+                            this.error = result.error || 'Error membuat booking';
+                        }
+                    } catch (err) {
+                        this.error = 'Tidak dapat terhubung ke server';
+                        console.error(err);
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

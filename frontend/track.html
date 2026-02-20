@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Status - Restoran Nusantara</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .status-draft { background-color: #f3f4f6; color: #6b7280; }
+        .status-confirmed { background-color: #dbeafe; color: #1e40af; }
+        .status-in_progress { background-color: #fef3c7; color: #92400e; }
+        .status-done { background-color: #d1fae5; color: #065f46; }
+        .status-cancelled { background-color: #fee2e2; color: #991b1b; }
+        .status-waiting { background-color: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center">
+                        <i class="fas fa-utensils text-3xl text-purple-600"></i>
+                        <span class="ml-3 text-2xl font-bold text-gray-800">Restoran Nusantara</span>
+                    </a>
+                </div>
+                <a href="index.html" class="text-gray-700 hover:text-purple-600">
+                    <i class="fas fa-home mr-2"></i>Beranda
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8" x-data="trackStatus()">
+        <div class="max-w-3xl mx-auto">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                    <i class="fas fa-search text-purple-600"></i>
+                    Track Status
+                </h1>
+                <p class="text-gray-600">Cek status booking atau antrian Anda</p>
+            </div>
+
+            <!-- Tab Selection -->
+            <div class="bg-white rounded-2xl shadow-xl p-2 mb-6 flex">
+                <button 
+                    @click="activeTab = 'booking'"
+                    :class="activeTab === 'booking' ? 'bg-purple-600 text-white' : 'text-gray-600 hover:bg-gray-100'"
+                    class="flex-1 py-3 px-6 rounded-lg font-semibold transition">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                    Booking
+                </button>
+                <button 
+                    @click="activeTab = 'queue'"
+                    :class="activeTab === 'queue' ? 'bg-purple-600 text-white' : 'text-gray-600 hover:bg-gray-100'"
+                    class="flex-1 py-3 px-6 rounded-lg font-semibold transition">
+                    <i class="fas fa-list-ol mr-2"></i>
+                    Antrian
+                </button>
+            </div>
+
+            <!-- Alert Error -->
+            <div x-show="error" x-transition class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        <span x-text="error"></span>
+                    </div>
+                    <button @click="error = ''" class="text-red-700 hover:text-red-900">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Form -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+                <form @submit.prevent="searchStatus">
+                    
+                    <!-- Booking Search -->
+                    <div x-show="activeTab === 'booking'" x-transition>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Nomor Booking <span class="text-red-500">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    x-model="bookingSearch.reference"
+                                    required
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 transition"
+                                    placeholder="Contoh: RSV00001 atau New">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Nomor HP (untuk verifikasi)
+                                </label>
+                                <input 
+                                    type="tel" 
+                                    x-model="bookingSearch.phone"
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 transition"
+                                    placeholder="08xxxxxxxxxx">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Queue Search -->
+                    <div x-show="activeTab === 'queue'" x-transition>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Nomor Antrian <span class="text-red-500">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    x-model="queueSearch.queue_number"
+                                    required
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 transition"
+                                    placeholder="Contoh: JKT-001-20260211">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">
+                                    Nomor HP (untuk verifikasi)
+                                </label>
+                                <input 
+                                    type="tel" 
+                                    x-model="queueSearch.phone"
+                                    class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 transition"
+                                    placeholder="08xxxxxxxxxx">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit"
+                        :disabled="loading"
+                        class="w-full mt-6 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold py-4 px-6 rounded-lg hover:from-purple-700 hover:to-purple-800 transform hover:scale-105 transition shadow-xl disabled:opacity-50">
+                        <span x-show="!loading">
+                            <i class="fas fa-search mr-2"></i>
+                            Cari Status
+                        </span>
+                        <span x-show="loading">
+                            <i class="fas fa-spinner fa-spin mr-2"></i>
+                            Mencari...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Booking Result -->
+            <div x-show="bookingResult && activeTab === 'booking'" x-transition class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="text-center mb-6">
+                    <i class="fas fa-calendar-check text-5xl text-purple-600 mb-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Detail Booking</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Nomor Booking:</span>
+                        <span class="font-semibold text-purple-600" x-text="booking.reference"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Nama:</span>
+                        <span class="font-semibold" x-text="booking.customer_name"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Tanggal & Waktu:</span>
+                        <span class="font-semibold" x-text="formatBookingDate()"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Tipe Meja:</span>
+                        <span class="font-semibold capitalize" x-text="booking.table_type"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Jumlah Orang:</span>
+                        <span class="font-semibold" x-text="booking.party_size + ' Orang'"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3" x-show="booking.table">
+                        <span class="text-gray-600">Meja:</span>
+                        <span class="font-semibold" x-text="booking.table ? booking.table.name : '-'"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Deposit:</span>
+                        <span class="font-semibold" x-text="formatCurrency(booking.deposit_amount)"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Status Pembayaran:</span>
+                        <span class="status-badge" :class="'status-' + booking.payment_status" x-text="getPaymentStatusText(booking.payment_status)"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Status Booking:</span>
+                        <span class="status-badge" :class="'status-' + booking.state" x-text="getBookingStatusText(booking.state)"></span>
+                    </div>
+                </div>
+
+                <div x-show="booking.notes" class="mt-6 bg-gray-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-600 mb-1">Catatan:</p>
+                    <p class="text-gray-800" x-text="booking.notes"></p>
+                </div>
+            </div>
+
+            <!-- Queue Result -->
+            <div x-show="queueResult && activeTab === 'queue'" x-transition class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="text-center mb-6">
+                    <i class="fas fa-ticket-alt text-5xl text-purple-600 mb-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Status Antrian</h2>
+                </div>
+
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-lg p-6 mb-6 text-center">
+                    <p class="text-gray-700 mb-2">Nomor Antrian:</p>
+                    <p class="text-5xl font-bold text-purple-600 mb-4" x-text="queue.queue_number"></p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white rounded-lg p-3">
+                            <p class="text-gray-600 text-sm">Posisi</p>
+                            <p class="text-2xl font-bold text-purple-600" x-text="queue.queue_position > 0 ? '#' + queue.queue_position : '-'"></p>
+                        </div>
+                        <div class="bg-white rounded-lg p-3">
+                            <p class="text-gray-600 text-sm">Estimasi</p>
+                            <p class="text-2xl font-bold text-purple-600" x-text="queue.estimated_wait_time + ' min'"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Nama:</span>
+                        <span class="font-semibold" x-text="queue.customer_name"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Jumlah Orang:</span>
+                        <span class="font-semibold" x-text="queue.party_size + ' Orang'"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3">
+                        <span class="text-gray-600">Preferensi:</span>
+                        <span class="font-semibold capitalize" x-text="queue.table_preference"></span>
+                    </div>
+                    <div class="flex justify-between border-b pb-3" x-show="queue.table">
+                        <span class="text-gray-600">Meja:</span>
+                        <span class="font-semibold" x-text="queue.table ? queue.table.name : 'Belum assigned'"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Status:</span>
+                        <span class="status-badge" :class="'status-' + queue.state" x-text="getQueueStatusText(queue.state)"></span>
+                    </div>
+                </div>
+
+                <div x-show="queue.state === 'waiting'" class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <i class="fas fa-clock text-yellow-600 text-xl mr-3 mt-1"></i>
+                        <div class="text-yellow-800 text-sm">
+                            <p class="font-semibold mb-1">Mohon Tunggu</p>
+                            <p>Antrian Anda sedang menunggu. Kami akan menghubungi Anda saat giliran tiba.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="queue.state === 'in_progress'" class="mt-6 bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <i class="fas fa-bell text-green-600 text-xl mr-3 mt-1"></i>
+                        <div class="text-green-800 text-sm">
+                            <p class="font-semibold mb-1">Antrian Dipanggil!</p>
+                            <p>Silakan datang ke restoran sekarang. Meja Anda sudah siap.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+        function trackStatus() {
+            return {
+                activeTab: 'booking',
+                bookingSearch: { reference: '', phone: '' },
+                queueSearch: { queue_number: '', phone: '' },
+                loading: false,
+                error: '',
+                bookingResult: false,
+                queueResult: false,
+                booking: {},
+                queue: {},
+                
+                async searchStatus() {
+                    this.loading = true;
+                    this.error = '';
+                    this.bookingResult = false;
+                    this.queueResult = false;
+                    
+                    try {
+                        if (this.activeTab === 'booking') {
+                            await this.searchBooking();
+                        } else {
+                            await this.searchQueue();
+                        }
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                
+                async searchBooking() {
+                    try {
+                        const result = await callOdooAPI('/api/reservation/check', {
+                            reference: this.bookingSearch.reference,
+                            phone: this.bookingSearch.phone
+                        });
+                        
+                        if (result.success) {
+                            this.booking = result.reservation;
+                            this.bookingResult = true;
+                        } else {
+                            this.error = result.error || 'Booking tidak ditemukan';
+                        }
+                    } catch (err) {
+                        this.error = 'Tidak dapat terhubung ke server';
+                        console.error('Error:', err);
+                    }
+                },
+                
+                async searchQueue() {
+                    try {
+                        const result = await callOdooAPI('/api/queue/check', {
+                            queue_number: this.queueSearch.queue_number,
+                            phone: this.queueSearch.phone
+                        });
+                        
+                        if (result.success) {
+                            this.queue = result.queue;
+                            this.queueResult = true;
+                        } else {
+                            this.error = result.error || 'Antrian tidak ditemukan';
+                        }
+                    } catch (err) {
+                        this.error = 'Tidak dapat terhubung ke server';
+                        console.error('Error:', err);
+                    }
+                },
+                
+                formatBookingDate() {
+                    if (!this.booking.booking_date) return '-';
+                    return formatDate(this.booking.booking_date);
+                },
+                
+                getPaymentStatusText(status) {
+                    const map = {
+                        'unpaid': 'Belum Bayar',
+                        'partial': 'Deposit Dibayar',
+                        'paid': 'Lunas'
+                    };
+                    return map[status] || status;
+                },
+                
+                getBookingStatusText(status) {
+                    const map = {
+                        'draft': 'Draft',
+                        'confirmed': 'Terkonfirmasi',
+                        'in_progress': 'Sedang Berlangsung',
+                        'done': 'Selesai',
+                        'cancelled': 'Dibatalkan',
+                        'no_show': 'Tidak Datang'
+                    };
+                    return map[status] || status;
+                },
+                
+                getQueueStatusText(status) {
+                    const map = {
+                        'waiting': 'Menunggu',
+                        'in_progress': 'Dipanggil',
+                        'done': 'Selesai',
+                        'cancelled': 'Dibatalkan'
+                    };
+                    return map[status] || status;
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

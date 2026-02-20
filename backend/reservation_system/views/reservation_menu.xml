@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Action -->
+    <record id="action_reservation_booking" model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">reservation.booking</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first reservation
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_reservation_root" 
+              name="Reservations" 
+              sequence="10"/>
+    
+    <menuitem id="menu_reservation_booking" 
+              name="All Reservations" 
+              parent="menu_reservation_root" 
+              action="action_reservation_booking" 
+              sequence="10"/>
+
+</odoo>

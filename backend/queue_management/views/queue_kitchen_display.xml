@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Kitchen Display View -->
+    <record id="view_queue_ticket_kitchen_display" model="ir.ui.view">
+        <field name="name">queue.ticket.kitchen.display</field>
+        <field name="model">queue.ticket</field>
+        <field name="arch" type="xml">
+            <tree string="Kitchen Display" 
+                  create="false" 
+                  edit="false" 
+                  delete="false"
+                  decoration-success="state=='done'" 
+                  decoration-danger="state=='cancelled'"
+                  decoration-info="state=='in_progress'"
+                  decoration-bf="state=='waiting'">
+
+                <field name="queue_number" string="NO. ANTRIAN"/>
+                <field name="customer_name" string="CUSTOMER"/>
+                <field name="party_size" string="JUMLAH"/>
+                <field name="table_preference" string="TIPE"/>
+                <field name="table_id" string="MEJA"/>
+
+                <!-- ✅ REPLACED FIELD -->
+                <field name="special_request" string="PERMINTAAN KHUSUS"/>
+
+                <field name="estimated_wait_time" string="EST. TIME (min)"/>
+                <field name="state" string="STATUS" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kitchen Display Action -->
+    <record id="action_queue_kitchen_display" model="ir.actions.act_window">
+        <field name="name">Kitchen Display</field>
+        <field name="res_model">queue.ticket</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_queue_ticket_kitchen_display"/>
+        <field name="domain">[('state','in',['waiting','in_progress'])]</field>
+        <field name="context">{
+            'tree_view_ref': 'queue_management.view_queue_ticket_kitchen_display',
+        }</field>
+    </record>
+
+</odoo>

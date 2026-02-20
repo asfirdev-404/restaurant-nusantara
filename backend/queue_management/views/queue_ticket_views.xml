@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tree View -->
+    <record id="view_queue_ticket_tree" model="ir.ui.view">
+        <field name="name">queue.ticket.tree</field>
+        <field name="model">queue.ticket</field>
+        <field name="arch" type="xml">
+            <tree string="Queue Tickets" 
+                  decoration-success="state=='done'" 
+                  decoration-danger="state=='cancelled'"
+                  decoration-info="state=='in_progress'"
+                  decoration-bf="state=='waiting'">
+                <field name="queue_number"/>
+                <field name="branch_id"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="party_size"/>
+                <field name="table_preference"/>
+                <field name="table_id"/>
+                <field name="queue_position"/>
+                <field name="estimated_wait_time"/>
+                <field name="state" widget="badge"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_queue_ticket_form" model="ir.ui.view">
+        <field name="name">queue.ticket.form</field>
+        <field name="model">queue.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Queue Ticket">
+                <header>
+                    <button name="action_start_processing" string="Call Queue" 
+                            type="object" class="oe_highlight" 
+                            invisible="state != 'waiting'"/>
+                    <button name="action_customer_arrived" string="Customer Arrived" 
+                            type="object" class="oe_highlight" 
+                            invisible="state != 'in_progress' or arrived_time"/>
+                    <button name="action_mark_done" string="Mark as Done" 
+                            type="object" class="oe_highlight" 
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_timeout" string="Mark Timeout" 
+                            type="object" 
+                            invisible="state != 'in_progress'"/>
+                    <field name="state" widget="statusbar" 
+                           statusbar_visible="waiting,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="queue_number" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Customer Information">
+                            <field name="customer_name"/>
+                            <field name="customer_phone"/>
+                            <field name="branch_id"/>
+                        </group>
+                        <group string="Queue Details">
+                            <field name="party_size"/>
+                            <field name="duration_hours"/>
+                            <field name="table_preference"/>
+                            <field name="table_id" readonly="1"/>
+                            <field name="queue_position" readonly="1"/>
+                            <field name="estimated_wait_time" readonly="1"/>
+                            <field name="timeout_minutes"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Special Request">
+                        <field name="special_request" nolabel="1" placeholder="Permintaan khusus (kursi bayi, alergi, dll)"/>
+                    </group>
+                    
+                    <group>
+                        <group string="Processing Times">
+                            <field name="called_time" readonly="1"/>
+                            <field name="arrived_time" readonly="1"/>
+                            <field name="start_time" readonly="1"/>
+                            <field name="end_time" readonly="1"/>
+                            <field name="processing_time" readonly="1"/>
+                            <field name="is_timeout" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_queue_ticket_kanban" model="ir.ui.view">
+        <field name="name">queue.ticket.kanban</field>
+        <field name="model">queue.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="queue_number"/>
+                <field name="customer_name"/>
+                <field name="party_size"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <strong><field name="queue_number"/></strong>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <field name="customer_name"/>
+                                    <br/>
+                                    <span class="badge badge-pill"><field name="party_size"/> orang</span>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <span>Est: <field name="estimated_wait_time"/> min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_queue_ticket_search" model="ir.ui.view">
+        <field name="name">queue.ticket.search</field>
+        <field name="model">queue.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="queue_number"/>
+                <field name="customer_name"/>
+                <field name="branch_id"/>
+                
+                <filter string="Waiting" name="waiting" domain="[('state','=','waiting')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Done" name="done" domain="[('state','=','done')]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('state','=','cancelled')]"/>
+                
+                <separator/>
+                <filter string="Regular" name="regular" domain="[('table_preference','=','regular')]"/>
+                <filter string="VIP" name="vip" domain="[('table_preference','=','vip')]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Branch" name="group_branch" context="{'group_by':'branch_id'}"/>
+                    <filter string="Party Size" name="group_party_size" context="{'group_by':'party_size'}"/>
+                    <filter string="Table Preference" name="group_table_pref" context="{'group_by':'table_preference'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION - INI YANG PENTING! -->
+    <record id="action_queue_ticket" model="ir.actions.act_window">
+        <field name="name">Queue Tickets</field>
+        <field name="res_model">queue.ticket</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_waiting': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first queue ticket
+            </p>
+        </field>
+    </record>
+
+    <!-- Branch Views -->
+    <record id="view_queue_branch_tree" model="ir.ui.view">
+        <field name="name">queue.branch.tree</field>
+        <field name="model">queue.branch</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_queue_branch_form" model="ir.ui.view">
+        <field name="name">queue.branch.form</field>
+        <field name="model">queue.branch</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="address"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_queue_branch" model="ir.actions.act_window">
+        <field name="name">Branches</field>
+        <field name="res_model">queue.branch</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+</odoo>

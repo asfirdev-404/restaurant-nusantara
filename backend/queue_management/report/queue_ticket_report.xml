@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Report Action -->
+    <record id="action_queue_ticket_report" model="ir.actions.report">
+        <field name="name">Print Queue Ticket</field>
+        <field name="model">queue.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">queue_management.report_queue_ticket_document</field>
+        <field name="report_file">queue_management.report_queue_ticket_document</field>
+        <field name="binding_model_id" ref="model_queue_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_queue_ticket_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="text-center" style="border: 2px solid black; padding: 20px; margin: 50px;">
+                            <h1 style="font-size: 48px; margin: 20px 0;">NOMOR ANTRIAN</h1>
+                            <h1 style="font-size: 120px; font-weight: bold; margin: 30px 0;">
+                                <t t-esc="o.queue_number"/>
+                            </h1>
+                            
+                            <div style="margin-top: 30px; font-size: 24px;">
+                                <p><strong>Customer:</strong> <t t-esc="o.customer_name"/></p>
+                                <p><strong>Group:</strong> <t t-esc="o.group"/></p>
+                                <p><strong>Branch:</strong> <t t-esc="o.branch_id.name"/></p>
+                                <p><strong>Estimated Time:</strong> <t t-esc="o.estimated_time"/> minutes</p>
+                            </div>
+                            
+                            <div style="margin-top: 30px; border-top: 2px dashed black; padding-top: 20px;">
+                                <p style="font-size: 18px;">
+                                    <strong>Order:</strong><br/>
+                                    <t t-esc="o.order_description"/>
+                                </p>
+                            </div>
+                            
+                            <div style="margin-top: 30px; font-size: 14px; color: #666;">
+                                <p>Tanggal: <t t-esc="o.create_date.strftime('%d/%m/%Y %H:%M')"/></p>
+                                <p>Terima kasih telah menunggu!</p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>
